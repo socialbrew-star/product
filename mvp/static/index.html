@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HomePulse AI — Unbiased Home Care Memory & Triage Copilot</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --brand: #0f766e;
+      --brand-soft: #ccfbf1;
+      --warn: #b45309;
+      --warn-soft: #fef3c7;
+      --danger: #b91c1c;
+      --danger-soft: #fee2e2;
+      --info: #1d4ed8;
+      --info-soft: #dbeafe;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 60px; }
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #134e4a 100%);
+      color: #fff;
+      padding: 22px 24px;
+      border-radius: 16px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.55rem; letter-spacing: -0.02em; }
+    header p { margin: 0 0 12px; color: #cbd5e1; font-size: 0.95rem; }
+    .trust-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill {
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.22);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      color: #e2e8f0;
+    }
+    .context-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      padding: 14px 16px;
+      border-radius: 12px;
+      margin-bottom: 18px;
+      align-items: end;
+    }
+    label { display: block; font-size: 0.8rem; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    select, input, textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      background: #fff;
+      color: var(--ink);
+    }
+    textarea { min-height: 92px; resize: vertical; }
+    .grid {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--brand);
+      color: #fff;
+      border-color: var(--brand);
+    }
+    .samples { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 12px; }
+    .sample-chip {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      cursor: pointer;
+      color: var(--ink);
+    }
+    .sample-chip:hover { background: #e2e8f0; }
+    .btn-primary {
+      background: var(--brand);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+    .btn-primary:hover { background: #115e59; }
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 6px 11px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .result-box {
+      margin-top: 16px;
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+    }
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .badge-diy { background: var(--brand-soft); color: #115e59; }
+    .badge-monitor { background: var(--info-soft); color: var(--info); }
+    .badge-book { background: var(--warn-soft); color: var(--warn); }
+    .badge-danger { background: var(--danger-soft); color: var(--danger); }
+    .badge-clarify { background: #ede9fe; color: #5b21b6; }
+    .section-title { font-size: 0.85rem; font-weight: 700; color: var(--ink); margin: 12px 0 4px; text-transform: uppercase; letter-spacing: 0.02em; }
+    ul { margin: 4px 0 8px 18px; padding: 0; font-size: 0.9rem; }
+    li { margin-bottom: 4px; }
+    .memory-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      margin-bottom: 10px;
+      background: #fafafa;
+      font-size: 0.86rem;
+    }
+    .meta { font-size: 0.76rem; color: var(--muted); }
+    .hidden { display: none; }
+    .clarify-box { background: #f5f3ff; border: 1px solid #ddd6fe; border-radius: 10px; padding: 12px; margin-top: 10px; }
+    .feedback-bar { margin-top: 14px; padding-top: 12px; border-top: 1px dashed var(--border); font-size: 0.84rem; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>HomePulse AI — Home Care Memory & Unbiased Triage Copilot</h1>
+      <p>Know whether a household issue needs a 2-minute DIY check, nothing at all, or the exact service scope — without pushy upsells.</p>
+      <div class="trust-pills">
+        <span class="pill">Zero UC Login Required</span>
+        <span class="pill">Never Books or Messages Pros</span>
+        <span class="pill">Anti-Upsell & Cooldown Guardrails</span>
+        <span class="pill">Private Browser-Only Memory</span>
+      </div>
+    </header>
+
+    <div class="context-bar">
+      <div>
+        <label for="citySelect">Your City (Water & Climate Context)</label>
+        <select id="citySelect">
+          <option value="Bengaluru">Bengaluru (Hard water + Monsoon)</option>
+          <option value="Delhi NCR">Delhi NCR (Heavy dust + Extreme summer)</option>
+          <option value="Mumbai">Mumbai (High humidity + Monsoon)</option>
+          <option value="Gurugram">Gurugram (Borewell hard water + Dust)</option>
+          <option value="Hyderabad">Hyderabad (Hard water + Summer load)</option>
+          <option value="Pune">Pune (Moderate hard water + Monsoon)</option>
+          <option value="Chennai">Chennai (Coastal humidity + Salt air)</option>
+          <option value="Other">Other Indian City</option>
+        </select>
+      </div>
+      <div>
+        <label for="housingSelect">Household Setup</label>
+        <select id="housingSelect">
+          <option value="Renter (Gated Society)">Renter (Gated Society)</option>
+          <option value="Renter (Standalone)">Renter (Standalone)</option>
+          <option value="Homeowner (Family)">Homeowner (Family)</option>
+          <option value="Shared Flatmates">Shared Flatmates</option>
+        </select>
+      </div>
+      <div>
+        <label>Engine Status</label>
+        <div id="engineStatus" class="meta" style="padding: 8px 0; font-weight: 600;">Checking engine...</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="tabs">
+          <button class="tab-btn active" onclick="switchTab('triage', this)">1. Should I Call Someone?</button>
+          <button class="tab-btn" onclick="switchTab('log', this)">2. Log Completed Service</button>
+          <button class="tab-btn" onclick="switchTab('upsell', this)">3. Before You Pay Extra</button>
+        </div>
+
+        <!-- TAB 1: SYMPTOM TRIAGE -->
+        <div id="tab-triage">
+          <label for="symptomInput">Describe what you're noticing at home in plain words</label>
+          <textarea id="symptomInput" placeholder="e.g., Bedroom AC is blowing air but room isn't cooling well, or Bathroom glass has white chalky spots and tap flow is weak..."></textarea>
+          <div class="samples">
+            <span class="sample-chip" onclick="fillSample('AC not cooling')">Sample: Ambiguous AC</span>
+            <span class="sample-chip" onclick="fillSample('Bedroom AC is dripping water from the indoor unit')">Sample: AC water drip</span>
+            <span class="sample-chip" onclick="fillSample('Bathroom tap flow became very slow with white chalky crust')">Sample: Hard-water tap</span>
+            <span class="sample-chip" onclick="fillSample('AC blowing weak airflow even though filter feels dusty')">Sample: Weak AC airflow</span>
+            <span class="sample-chip" onclick="fillSample('Sparking and burning smell near kitchen AC switchboard')">Sample: Safety hazard</span>
+          </div>
+          <button class="btn-primary" onclick="runTriage()">Check What Actually Needs Action</button>
+          <div id="triageResult"></div>
+        </div>
+
+        <!-- TAB 2: POST-SERVICE HOME MEMORY -->
+        <div id="tab-log" class="hidden">
+          <label for="logNote">What was done, and did the technician share any verbal tips or warnings?</label>
+          <textarea id="logNote" placeholder="e.g., Split AC foam-jet service done in master bedroom. Technician said drain pipe had slight algae and hard water is scaling bathroom tap."></textarea>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:10px;">
+            <div>
+              <label for="logCategory">Category</label>
+              <select id="logCategory">
+                <option>Auto-detect</option>
+                <option>AC Servicing & Repair</option>
+                <option>Deep Cleaning & Pest Control</option>
+                <option>Plumbing</option>
+                <option>Electrical</option>
+                <option>Appliance Care (Geyser/RO/Washer)</option>
+                <option>Salon & Grooming</option>
+              </select>
+            </div>
+            <div>
+              <label for="logDaysAgo">Completed How Many Days Ago?</label>
+              <input id="logDaysAgo" type="number" min="0" max="1095" value="25" />
+            </div>
+          </div>
+          <div class="samples">
+            <span class="sample-chip" onclick="fillLogSample('Split AC foam-jet cleaning done in bedroom; technician advised cleaning mesh filter monthly before peak summer.', 'AC Servicing & Repair', 30)">Sample: AC 30d ago</span>
+            <span class="sample-chip" onclick="fillLogSample('Intense bathroom deep clean completed; hard water scaling on shower glass noted.', 'Deep Cleaning & Pest Control', 20)">Sample: Bathroom 20d ago</span>
+          </div>
+          <button class="btn-primary" onclick="runLogService()">Save to Home Care Memory</button>
+          <div id="logResult"></div>
+        </div>
+
+        <!-- TAB 3: ANTI-UPSELL VERIFIER -->
+        <div id="tab-upsell" class="hidden">
+          <label for="upsellCategory">Category</label>
+          <select id="upsellCategory">
+            <option>AC Servicing & Repair</option>
+            <option>Appliance Care (Geyser/RO/Washer)</option>
+            <option>Deep Cleaning & Pest Control</option>
+            <option>Plumbing / Electrical</option>
+          </select>
+          <label for="upsellClaim" style="margin-top:10px;">What extra work or part did the technician recommend?</label>
+          <input id="upsellClaim" placeholder="e.g., Gas is low, needs Rs 3,500 refill / PCB is dead / Acid wash needed" />
+          <label for="upsellSymptom" style="margin-top:10px;">What symptom did YOU actually observe beforehand?</label>
+          <input id="upsellSymptom" placeholder="e.g., AC was cooling fine, booked routine cleaning / water dripping indoors" />
+          <label for="upsellDays" style="margin-top:10px;">Days since last service (optional)</label>
+          <input id="upsellDays" type="number" min="0" max="1095" placeholder="e.g., 45" />
+          <div class="samples">
+            <span class="sample-chip" onclick="fillUpsellSample('AC Servicing & Repair', 'Technician says AC gas is low and needs Rs 3500 refill', 'Cooling was ok, booked routine service for water drip', 40)">Sample: AC Gas Refill</span>
+            <span class="sample-chip" onclick="fillUpsellSample('AC Servicing & Repair', 'Says outdoor compressor or PCB motherboard is dead', 'Fan runs but warm air', 180)">Sample: PCB / Compressor</span>
+            <span class="sample-chip" onclick="fillUpsellSample('Deep Cleaning & Pest Control', 'Recommending strong acid wash for bathroom stains', 'Hard water spots on chrome taps', 90)">Sample: Acid Wash</span>
+          </div>
+          <button class="btn-primary" onclick="runUpsellCheck()">Verify Claim Objectively</button>
+          <div id="upsellResult"></div>
+        </div>
+      </div>
+
+      <!-- RIGHT SIDEBAR: HOME CARE MEMORY -->
+      <aside class="card">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <h3 style="margin:0; font-size:1.05rem;">Your Home Care Memory</h3>
+          <button class="btn-ghost" onclick="clearLogs()">Clear Data</button>
+        </div>
+        <p class="meta" style="margin-top:0;">Stored locally in your browser only. Triage automatically checks this to prevent duplicate bookings within safe windows.</p>
+        <div id="memoryList"></div>
+        <div style="display:flex; gap:8px; margin-top:10px;">
+          <button class="btn-ghost" onclick="exportLogs()">Export JSON</button>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "homepulse_logs_v1";
+
+    function getLogs() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); }
+      catch { return []; }
+    }
+    function saveLogs(logs) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+      renderMemory();
+    }
+    function clearLogs() {
+      localStorage.removeItem(STORAGE_KEY);
+      renderMemory();
+    }
+    function exportLogs() {
+      const blob = new Blob([JSON.stringify(getLogs(), null, 2)], {type: "application/json"});
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "homepulse_care_memory.json";
+      a.click();
+    }
+
+    function renderMemory() {
+      const logs = getLogs();
+      const el = document.getElementById("memoryList");
+      if (!logs.length) {
+        el.innerHTML = '<div class="memory-item meta">No services logged yet. Add one in Tab 2 to test cooldown protection (e.g., logging an AC service 30 days ago prevents redundant full-service recommendations).</div>';
+        return;
+      }
+      el.innerHTML = logs.map((l, idx) => `
+        <div class="memory-item">
+          <div style="display:flex; justify-content:space-between;">
+            <strong>${l.category}</strong>
+            <span class="meta">${l.days_ago}d ago</span>
+          </div>
+          <div style="margin:4px 0;">${l.summary}</div>
+          <div class="meta">Warranty watch: ~${l.remaining_warranty_days_est}d left</div>
+          <div style="margin-top:6px; display:flex; gap:6px;">
+            <button class="btn-ghost" onclick="copyShare(${idx})">Copy Household Card</button>
+            <button class="btn-ghost" onclick="removeLog(${idx})">Remove</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function removeLog(idx) {
+      const logs = getLogs();
+      logs.splice(idx, 1);
+      saveLogs(logs);
+    }
+    function copyShare(idx) {
+      const logs = getLogs();
+      navigator.clipboard.writeText(logs[idx].household_share_card);
+      alert("Copied Household Care Card to clipboard — paste in your family/flatmate WhatsApp!");
+    }
+
+    function switchTab(name, btn) {
+      ["triage", "log", "upsell"].forEach(t => document.getElementById("tab-" + t).classList.toggle("hidden", t !== name));
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function fillSample(txt) { document.getElementById("symptomInput").value = txt; }
+    function fillLogSample(note, cat, days) {
+      document.getElementById("logNote").value = note;
+      document.getElementById("logCategory").value = cat;
+      document.getElementById("logDaysAgo").value = days;
+    }
+    function fillUpsellSample(cat, claim, sym, days) {
+      document.getElementById("upsellCategory").value = cat;
+      document.getElementById("upsellClaim").value = claim;
+      document.getElementById("upsellSymptom").value = sym;
+      document.getElementById("upsellDays").value = days;
+    }
+
+    function badgeClass(verdict) {
+      if (verdict === "DIY_SELF_CHECK_FIRST") return "badge-diy";
+      if (verdict === "MONITOR_NO_BOOKING_NEEDED") return "badge-monitor";
+      if (verdict === "PROFESSIONAL_SERVICE_WARRANTED") return "badge-book";
+      if (verdict === "EMERGENCY_SAFETY_ESCALATION") return "badge-danger";
+      return "badge-clarify";
+    }
+
+    async function runTriage(extraClarifications = {}) {
+      const resDiv = document.getElementById("triageResult");
+      resDiv.innerHTML = '<div class="result-box meta">Analyzing symptom against home memory and city context...</div>';
+      const resp = await fetch("/api/triage", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          symptom_text: document.getElementById("symptomInput").value,
+          city: document.getElementById("citySelect").value,
+          housing_type: document.getElementById("housingSelect").value,
+          home_logs: getLogs(),
+          clarifications: extraClarifications,
+        }),
+      });
+      const d = await resp.json();
+      let clarifyHtml = "";
+      if (d.needs_clarification && d.clarifying_questions && d.clarifying_questions.length) {
+        clarifyHtml = `
+          <div class="clarify-box">
+            <strong>Quick Clarifications Needed (Avoids Wrong Booking):</strong>
+            <ul>${d.clarifying_questions.map(q => `<li>${q}</li>`).join("")}</ul>
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+              <button class="sample-chip" onclick="runTriage({airflow:'weak'})">Airflow is weak / filter dusty</button>
+              <button class="sample-chip" onclick="runTriage({airflow:'strong_warm'})">Strong warm air (not cooling)</button>
+              <button class="sample-chip" onclick="runTriage({drip:'yes'})">Water dripping indoors</button>
+            </div>
+          </div>`;
+      }
+      resDiv.innerHTML = `
+        <div class="result-box">
+          <span class="badge ${badgeClass(d.verdict)}">${d.verdict.replaceAll("_", " ")}</span>
+          <span class="meta" style="margin-left:8px;">Confidence: ${Math.round((d.confidence||0)*100)}% • Engine: ${d.engine_mode}</span>
+          <h3 style="margin:8px 0 6px;">${d.headline}</h3>
+          ${clarifyHtml}
+          <div class="section-title">Why This Recommendation</div>
+          <ul>${(d.reasoning_steps||[]).map(s => `<li>${s}</li>`).join("")}</ul>
+          ${(d.diy_steps && d.diy_steps.length) ? `<div class="section-title">Do-It-Yourself / Immediate Steps</div><ul>${d.diy_steps.map(s => `<li>${s}</li>`).join("")}</ul>` : ""}
+          ${d.recommended_scope ? `<div class="section-title">Exact Service Scope (Only If Needed)</div><p style="margin:4px 0; font-size:0.9rem;"><strong>${d.recommended_scope}</strong></p>` : ""}
+          ${(d.avoid_unnecessary_upsells && d.avoid_unnecessary_upsells.length) ? `<div class="section-title">Anti-Upsell Guardrails</div><ul>${d.avoid_unnecessary_upsells.map(s => `<li>${s}</li>`).join("")}</ul>` : ""}
+          <div class="meta" style="margin-top:8px;"><strong>City Context:</strong> ${d.city_context}</div>
+          <div class="meta"><strong>Assumptions / Uncertainty:</strong> ${(d.assumptions||[]).join("; ") || "None"}</div>
+          ${renderFeedbackBar("triage")}
+        </div>`;
+    }
+
+    async function runLogService() {
+      const resDiv = document.getElementById("logResult");
+      const resp = await fetch("/api/log-service", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          note: document.getElementById("logNote").value,
+          category: document.getElementById("logCategory").value,
+          city: document.getElementById("citySelect").value,
+          housing_type: document.getElementById("housingSelect").value,
+          days_ago: parseInt(document.getElementById("logDaysAgo").value || "0", 10),
+        }),
+      });
+      const d = await resp.json();
+      if (d.status !== "ok") {
+        resDiv.innerHTML = `<div class="result-box">${d.message}</div>`;
+        return;
+      }
+      const logs = getLogs();
+      logs.unshift(d.record);
+      saveLogs(logs);
+      const r = d.record;
+      resDiv.innerHTML = `
+        <div class="result-box">
+          <span class="badge badge-diy">Saved to Home Memory</span>
+          <h3 style="margin:8px 0 4px;">${r.category} (${r.days_ago}d ago)</h3>
+          <div class="section-title">Captured Watch-Outs</div>
+          <ul>${r.watch_items.map(w => `<li>${w}</li>`).join("")}</ul>
+          <div class="section-title">2-Step DIY Aftercare</div>
+          <ul>${r.diy_aftercare.map(a => `<li>${a}</li>`).join("")}</ul>
+          <div class="section-title">Natural Cycle & Non-Spam Trigger</div>
+          <p style="margin:4px 0; font-size:0.9rem;">${r.natural_cycle_note}<br/><strong>Re-check only if:</strong> ${r.next_check_trigger}</p>
+          <div class="section-title">Household Share Card (~1.6 Adults/Home)</div>
+          <p style="background:#fff; padding:8px; border:1px solid var(--border); border-radius:8px; font-size:0.84rem;">${r.household_share_card}</p>
+          ${renderFeedbackBar("log_service")}
+        </div>`;
+    }
+
+    async function runUpsellCheck() {
+      const resDiv = document.getElementById("upsellResult");
+      const daysVal = document.getElementById("upsellDays").value;
+      const resp = await fetch("/api/verify-upsell", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+          category: document.getElementById("upsellCategory").value,
+          technician_claim: document.getElementById("upsellClaim").value,
+          observed_symptom: document.getElementById("upsellSymptom").value,
+          last_service_days: daysVal ? parseInt(daysVal, 10) : null,
+        }),
+      });
+      const d = await resp.json();
+      resDiv.innerHTML = `
+        <div class="result-box">
+          <span class="badge badge-danger">${d.risk_level}</span>
+          <h3 style="margin:8px 0 6px;">${d.claim_assessed}</h3>
+          <div class="section-title">Red Flags / Context</div>
+          <ul>${d.red_flags_detected.map(x => `<li>${x}</li>`).join("")}</ul>
+          <div class="section-title">3 Physical Checks You Can Verify Now</div>
+          <ul>${d.three_physical_checks.map(x => `<li>${x}</li>`).join("")}</ul>
+          <div class="section-title">Questions to Ask Before Paying</div>
+          <ul>${d.questions_to_ask.map(x => `<li>${x}</li>`).join("")}</ul>
+          <div class="section-title">Unbiased Stance</div>
+          <p style="margin:4px 0; font-size:0.9rem;"><strong>${d.recommended_stance}</strong></p>
+          ${renderFeedbackBar("verify_upsell")}
+        </div>`;
+    }
+
+    function renderFeedbackBar(taskType) {
+      return `
+        <div class="feedback-bar">
+          <span>Helpful?</span>
+          <button class="btn-ghost" onclick="sendFeedback('${taskType}', true, false)">Yes, Unbiased</button>
+          <button class="btn-ghost" onclick="sendFeedback('${taskType}', true, true)">Felt Pushy</button>
+          <button class="btn-ghost" onclick="sendFeedback('${taskType}', false, false)">Not Helpful</button>
+          <span class="meta" id="fbStatus_${taskType}"></span>
+        </div>`;
+    }
+
+    async function sendFeedback(taskType, helpful, pushy) {
+      await fetch("/api/feedback", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({task_type: taskType, helpful, felt_pushy: pushy, decision_confidence: helpful ? 5 : 2}),
+      });
+      const el = document.getElementById("fbStatus_" + taskType);
+      if (el) el.textContent = "Feedback saved locally!";
+    }
+
+    async function init() {
+      renderMemory();
+      const r = await fetch("/api/health");
+      const h = await r.json();
+      document.getElementById("engineStatus").textContent = `Ready (${h.engine_mode})`;
+    }
+    init();
+  </script>
+</body>
+</html>
